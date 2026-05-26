@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+<properties>
+    <entry key='config.default'>./conf/default.xml</entry>
+
+    <!-- PostgreSQL -->
+    <entry key='database.driver'>org.postgresql.Driver</entry>
+    <entry key='database.url'>jdbc:postgresql://w65ppyp5oqg32zoor3a7lb3d:5432/traccar</entry>
+    <entry key='database.user'>postgres</entry>
+    <entry key='database.password'>qEJ3V2U4k1652BRRU7qdWPDLVbbvW3yuEqM4gIjv4VaS2p1F5woeFYX8YRqN38rP</entry>
+
+    <!-- Web UI + API -->
+    <entry key='web.port'>8082</entry>
+    <entry key='web.forceSSL'>false</entry>
+
+    <!-- GPS protocol ports (Teltonika, Concox, etc.) -->
+    <entry key='gps.port'>5001</entry>
+
+    <!-- Reverse geocoding -->
+    <entry key='geocoder.type'>nominatim</entry>
+
+    <!-- Map tiles -->
+    <entry key='map.defaultLayer'>osm</entry>
+
+    <!-- Logging -->
+    <entry key='logging.level'>info</entry>
+</properties>

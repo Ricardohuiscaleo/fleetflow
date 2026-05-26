@@ -1,0 +1,28 @@
+services:
+  traccar:
+    image: traccar/traccar:latest
+    hostname: traccar
+    restart: unless-stopped
+    networks:
+      - coolify
+    ports:
+      - "5001:5001"
+      - "5001:5001/udp"
+    volumes:
+      - ./traccar.xml:/opt/traccar/conf/traccar.xml:ro
+      - ./data:/opt/traccar/data:rw
+      - ./logs:/opt/traccar/logs:rw
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traccar.rule=Host(`track.digitalizatodo.cl`) && PathPrefix(`/traccar`)"
+      - "traefik.http.routers.traccar.priority=100"
+      - "traefik.http.routers.traccar.entryPoints=https"
+      - "traefik.http.routers.traccar.tls=true"
+      - "traefik.http.routers.traccar.tls.certresolver=letsencrypt"
+      - "traefik.http.middlewares.traccar-strip.stripprefix.prefixes=/traccar"
+      - "traefik.http.routers.traccar.middlewares=traccar-strip"
+      - "traefik.http.services.traccar.loadbalancer.server.port=8082"
+
+networks:
+  coolify:
+    external: true
