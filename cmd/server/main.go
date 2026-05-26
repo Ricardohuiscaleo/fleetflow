@@ -55,6 +55,7 @@ func main() {
 	app.Get("/api/tracking/:code", tracking.GetByCode)
 
 	// Auth — multi-tenant por subdominio o parámetro
+	app.Post("/api/auth/login", ah.Login)
 	app.Post("/api/:tenant/auth/login", ah.Login)
 	app.Post("/api/auth/register", ah.Register)
 

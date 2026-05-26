@@ -25,14 +25,20 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		return c.Status(400).JSON(fiber.Map{"error": "invalid body"})
 	}
 
+	tenant := c.Params("tenant")
 	var userID, tenantID int64
 	var passwordHash, role string
-	err := db.Pool.QueryRow(c.Context(),
-		`SELECT u.id, u.tenant_id, u.password_hash, u.role
-		 FROM users u JOIN tenants t ON t.id = u.tenant_id
-		 WHERE u.email = $1 AND t.slug = $2`,
-		req.Email, c.Params("tenant"),
-	).Scan(&userID, &tenantID, &passwordHash, &role)
+
+	query := `SELECT u.id, u.tenant_id, u.password_hash, u.role
+		 FROM users u WHERE u.email = $1`
+	args := []any{req.Email}
+
+	if tenant != "" {
+		query += ` AND EXISTS (SELECT 1 FROM tenants t WHERE t.id = u.tenant_id AND t.slug = $2)`
+		args = append(args, tenant)
+	}
+
+	err := db.Pool.QueryRow(c.Context(), query, args...).Scan(&userID, &tenantID, &passwordHash, &role)
 	if err != nil {
 		return c.Status(401).JSON(fiber.Map{"error": "invalid credentials"})
 	}
@@ -46,7 +52,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		return c.Status(500).JSON(fiber.Map{"error": "token generation failed"})
 	}
 
-	return c.JSON(fiber.Map{"token": token, "role": role})
+	return c.JSON(fiber.Map{"token": token, "role": role, "tenant_id": tenantID})
 }
 
 func (h *AuthHandler) Register(c *fiber.Ctx) error {
