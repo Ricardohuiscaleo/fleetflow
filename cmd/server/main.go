@@ -38,6 +38,7 @@ func main() {
 
 	auth := middleware.AuthRequired(cfg.JWTSecret)
 	adminOnly := middleware.RoleRequired("admin")
+	ws.GlobalHub.JWTSecret = cfg.JWTSecret
 
 	ah := &api.AuthHandler{Cfg: cfg}
 	tracking := &api.TrackingHandler{}
@@ -89,8 +90,14 @@ func main() {
 	apiGroup.Patch("/supplies/:id/qty", supplies.UpdateQty)
 	apiGroup.Get("/supplies/low-stock", supplies.LowStock)
 
-	// WebSocket — tracking en vivo
+	// WebSocket — tracking público sin auth (por código)
 	app.Get("/ws/vehicle/:vehicleId", websocket.New(ws.HandleTracking))
+
+	// WebSocket — ingesta GPS del conductor (auth por query param)
+	app.Get("/ws/gps", websocket.New(ws.HandleGPSIngest))
+
+	// WebSocket — flota en vivo para admin (auth por query param)
+	app.Get("/ws/live", websocket.New(ws.HandleLive))
 
 	// Graceful shutdown
 	go func() {

@@ -111,7 +111,7 @@ func (h *AuthHandler) Register(c *fiber.Ctx) error {
 
 func (h *AuthHandler) Me(c *fiber.Ctx) error {
 	userID := c.Locals("user_id").(int64)
-	role := c.Locals("role").(string)
+	tenantID := c.Locals("tenant_id").(int64)
 
 	var user struct {
 		ID    int64  `json:"id"`
@@ -121,19 +121,43 @@ func (h *AuthHandler) Me(c *fiber.Ctx) error {
 		Phone string `json:"phone"`
 	}
 
-	if role == "admin" {
-		_ = db.Pool.QueryRow(c.Context(),
-			`SELECT id, email, name, role, COALESCE(phone,'') FROM users WHERE id = $1`,
-			userID,
-		).Scan(&user.ID, &user.Email, &user.Name, &user.Role, &user.Phone)
-	} else {
-		_ = db.Pool.QueryRow(c.Context(),
-			`SELECT id, email, name, role, COALESCE(phone,'') FROM drivers WHERE id = $1`,
-			userID,
-		).Scan(&user.ID, &user.Email, &user.Name, &user.Role, &user.Phone)
+	_ = db.Pool.QueryRow(c.Context(),
+		`SELECT id, email, name, role, COALESCE(phone,'') FROM users WHERE id = $1`,
+		userID,
+	).Scan(&user.ID, &user.Email, &user.Name, &user.Role, &user.Phone)
+
+	userData := fiber.Map{
+		"id":    user.ID,
+		"email": user.Email,
+		"name":  user.Name,
+		"role":  user.Role,
+		"phone": user.Phone,
 	}
 
-	return c.JSON(user)
+	if user.Role == "driver" {
+		rows, _ := db.Pool.Query(c.Context(),
+			`SELECT id, plate, brand, model FROM vehicles WHERE tenant_id = $1 AND active = true ORDER BY plate`,
+			tenantID,
+		)
+		if rows != nil {
+			defer rows.Close()
+			type vehicleOpt struct {
+				ID    int64  `json:"id"`
+				Plate string `json:"plate"`
+				Brand string `json:"brand"`
+				Model string `json:"model"`
+			}
+			var opts []vehicleOpt
+			for rows.Next() {
+				var v vehicleOpt
+				rows.Scan(&v.ID, &v.Plate, &v.Brand, &v.Model)
+				opts = append(opts, v)
+			}
+			userData["vehicles"] = opts
+		}
+	}
+
+	return c.JSON(userData)
 }
 
 func (h *AuthHandler) generateToken(userID, tenantID int64, role string) (string, error) {
