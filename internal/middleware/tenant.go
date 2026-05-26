@@ -6,6 +6,11 @@ import (
 )
 
 func TenantResolver(c *fiber.Ctx) error {
+	// Already resolved from JWT
+	if id, ok := c.Locals("tenant_id").(int64); ok && id > 0 {
+		return c.Next()
+	}
+
 	slug := c.Hostname()
 	domain := c.Hostname()
 

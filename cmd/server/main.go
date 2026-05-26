@@ -59,8 +59,8 @@ func main() {
 	app.Post("/api/:tenant/auth/login", ah.Login)
 	app.Post("/api/auth/register", ah.Register)
 
-	// Autenticados
-	apiGroup := app.Group("/api", middleware.TenantResolver, auth)
+	// Autenticados — auth primero (setea tenant_id desde JWT), tenant resolver opcional
+	apiGroup := app.Group("/api", auth, middleware.TenantResolver)
 	apiGroup.Get("/me", ah.Me)
 
 	// Flota
