@@ -75,7 +75,12 @@ func Proxy(c *fiber.Ctx) error {
 	}
 
 	body, _ := io.ReadAll(bytes.NewReader(c.Body()))
-	req, err := http.NewRequest(c.Method(), target, bytes.NewReader(body))
+	var req *http.Request
+	if len(body) > 0 {
+		req, err = http.NewRequest(c.Method(), target, bytes.NewReader(body))
+	} else {
+		req, err = http.NewRequest(c.Method(), target, nil)
+	}
 	if err != nil {
 		return c.Status(502).JSON(fiber.Map{"error": err.Error()})
 	}
