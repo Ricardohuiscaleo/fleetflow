@@ -63,6 +63,11 @@ func main() {
 	app.Post("/api/:tenant/auth/login", ah.Login)
 	app.Post("/api/auth/register", ah.Register)
 
+	// WebSocket — registrar ANTES del apiGroup para evitar conflicto
+	app.Get("/api/ws/vehicle/:vehicleId", websocket.New(ws.HandleTracking))
+	app.Get("/api/ws/gps", websocket.New(ws.HandleGPSIngest))
+	app.Get("/api/ws/live", websocket.New(ws.HandleLive))
+
 	// Autenticados — auth primero (setea tenant_id desde JWT), tenant resolver opcional
 	apiGroup := app.Group("/api", auth, middleware.TenantResolver)
 	apiGroup.Get("/me", ah.Me)
@@ -101,11 +106,6 @@ func main() {
 
 	// Proxy a Traccar (autenticado via JWT + session Traccar interna)
 	apiGroup.All("/traccar/*", traccar.Proxy)
-
-	// WebSocket bajo /api/ws/* para que Traefik los rutee al backend
-	app.Get("/api/ws/vehicle/:vehicleId", websocket.New(ws.HandleTracking))
-	app.Get("/api/ws/gps", websocket.New(ws.HandleGPSIngest))
-	app.Get("/api/ws/live", websocket.New(ws.HandleLive))
 
 	// Graceful shutdown
 	go func() {
