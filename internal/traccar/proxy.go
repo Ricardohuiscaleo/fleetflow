@@ -80,7 +80,11 @@ func Proxy(c *fiber.Ctx) error {
 		return c.Status(502).JSON(fiber.Map{"error": err.Error()})
 	}
 	req.Header.Set("Cookie", "JSESSIONID="+sessionID)
-	req.Header.Set("Content-Type", string(c.Request().Header.ContentType()))
+	if ct := string(c.Request().Header.ContentType()); ct != "" {
+		req.Header.Set("Content-Type", ct)
+	}
+
+	log.Printf("proxy: %s %s", c.Method(), target)
 
 	resp, err := hc.Do(req)
 	if err != nil {
@@ -99,5 +103,6 @@ func Proxy(c *fiber.Ctx) error {
 	}
 
 	respBody, _ := io.ReadAll(resp.Body)
+	log.Printf("proxy: %d from %s", resp.StatusCode, target)
 	return c.Status(resp.StatusCode).Send(respBody)
 }
