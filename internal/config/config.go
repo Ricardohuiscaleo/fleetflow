@@ -6,14 +6,17 @@ import (
 )
 
 type Config struct {
-	Port        string
-	DatabaseURL string
-	JWTSecret   string
-	JWTExpiry   int
-	S3Key       string
-	S3Secret    string
-	S3Region    string
-	S3Bucket    string
+	Port            string
+	DatabaseURL     string
+	JWTSecret       string
+	JWTExpiry       int
+	S3Key           string
+	S3Secret        string
+	S3Region        string
+	S3Bucket        string
+	TraccarURL      string
+	TraccarEmail    string
+	TraccarPassword string
 }
 
 func Load() *Config {
@@ -26,7 +29,10 @@ func Load() *Config {
 		S3Key:       getEnv("S3_KEY", ""),
 		S3Secret:    getEnv("S3_SECRET", ""),
 		S3Region:    getEnv("S3_REGION", "us-east-1"),
-		S3Bucket:    getEnv("S3_BUCKET", ""),
+		S3Bucket:        getEnv("S3_BUCKET", ""),
+		TraccarURL:      getEnv("TRACCAR_URL", "http://traccar:8082"),
+		TraccarEmail:    getEnv("TRACCAR_EMAIL", "admin@fleetflow.cl"),
+		TraccarPassword: getEnv("TRACCAR_PASSWORD", "admin123"),
 	}
 }
 

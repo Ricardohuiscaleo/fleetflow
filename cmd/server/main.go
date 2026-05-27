@@ -14,6 +14,7 @@ import (
 	"github.com/digitalizatodo/fleetflow/internal/config"
 	"github.com/digitalizatodo/fleetflow/internal/db"
 	"github.com/digitalizatodo/fleetflow/internal/middleware"
+	"github.com/digitalizatodo/fleetflow/internal/traccar"
 	"github.com/digitalizatodo/fleetflow/internal/ws"
 	"github.com/joho/godotenv"
 )
@@ -39,6 +40,7 @@ func main() {
 	auth := middleware.AuthRequired(cfg.JWTSecret)
 	adminOnly := middleware.RoleRequired("admin")
 	ws.GlobalHub.JWTSecret = cfg.JWTSecret
+	traccar.Init(cfg.TraccarURL, cfg.TraccarEmail, cfg.TraccarPassword)
 
 	ah := &api.AuthHandler{Cfg: cfg}
 	tracking := &api.TrackingHandler{}
@@ -89,6 +91,12 @@ func main() {
 	apiGroup.Post("/supplies", adminOnly, supplies.Create)
 	apiGroup.Patch("/supplies/:id/qty", supplies.UpdateQty)
 	apiGroup.Get("/supplies/low-stock", supplies.LowStock)
+
+	// Proxy a Traccar (autenticado via JWT + session Traccar interna)
+	apiGroup.All("/traccar/*", traccar.Proxy)
+
+	// Seed Traccar devices from fleetflow vehicles
+	apiGroup.Post("/traccar/seed", adminOnly, traccar.SeedHandler)
 
 	// WebSocket — tracking público sin auth (por código)
 	app.Get("/ws/vehicle/:vehicleId", websocket.New(ws.HandleTracking))
