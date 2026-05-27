@@ -49,6 +49,7 @@ func main() {
 	fuel := &api.FuelHandler{}
 	maintenance := &api.MaintenanceHandler{}
 	supplies := &api.SuppliesHandler{}
+	position := &api.PositionHandler{}
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok"})
@@ -91,6 +92,9 @@ func main() {
 	apiGroup.Post("/supplies", adminOnly, supplies.Create)
 	apiGroup.Patch("/supplies/:id/qty", supplies.UpdateQty)
 	apiGroup.Get("/supplies/low-stock", supplies.LowStock)
+
+	// Posiciones GPS (desde driver mobile)
+	apiGroup.Post("/position", position.Update)
 
 	// Seed Traccar devices from fleetflow vehicles (antes del catch-all)
 	apiGroup.Post("/traccar/seed", adminOnly, traccar.SeedHandler)
