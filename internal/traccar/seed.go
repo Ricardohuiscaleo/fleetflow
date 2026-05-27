@@ -19,10 +19,6 @@ type TraccarDevice struct {
 }
 
 func SeedHandler(c *fiber.Ctx) error {
-	if err := ensureSession(); err != nil {
-		return c.Status(502).JSON(fiber.Map{"error": "traccar auth fail"})
-	}
-
 	tenantID := c.Locals("tenant_id").(int64)
 
 	rows, err := db.Pool.Query(c.Context(),
@@ -59,13 +55,12 @@ func SeedHandler(c *fiber.Ctx) error {
 			continue
 		}
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Cookie", "JSESSIONID="+sessionID)
+		req.Header.Set("Authorization", authHeader)
 
 		resp, err := hc.Do(req)
 		if err != nil {
 			continue
 		}
-		defer resp.Body.Close()
 
 		if resp.StatusCode == 200 {
 			var dev TraccarDevice
@@ -99,7 +94,7 @@ func SeedHandler(c *fiber.Ctx) error {
 
 func findExistingDevice(plate string) *TraccarDevice {
 	req, _ := http.NewRequest("GET", baseURL+"/api/devices", nil)
-	req.Header.Set("Cookie", "JSESSIONID="+sessionID)
+	req.Header.Set("Authorization", authHeader)
 	resp, err := hc.Do(req)
 	if err != nil {
 		return nil
