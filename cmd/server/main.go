@@ -92,11 +92,11 @@ func main() {
 	apiGroup.Patch("/supplies/:id/qty", supplies.UpdateQty)
 	apiGroup.Get("/supplies/low-stock", supplies.LowStock)
 
+	// Seed Traccar devices from fleetflow vehicles (antes del catch-all)
+	apiGroup.Post("/traccar/seed", adminOnly, traccar.SeedHandler)
+
 	// Proxy a Traccar (autenticado via JWT + session Traccar interna)
 	apiGroup.All("/traccar/*", traccar.Proxy)
-
-	// Seed Traccar devices from fleetflow vehicles
-	apiGroup.Post("/traccar/seed", adminOnly, traccar.SeedHandler)
 
 	// WebSocket — tracking público sin auth (por código)
 	app.Get("/ws/vehicle/:vehicleId", websocket.New(ws.HandleTracking))
