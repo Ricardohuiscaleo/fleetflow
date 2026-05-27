@@ -102,14 +102,10 @@ func main() {
 	// Proxy a Traccar (autenticado via JWT + session Traccar interna)
 	apiGroup.All("/traccar/*", traccar.Proxy)
 
-	// WebSocket — tracking público sin auth (por código)
-	app.Get("/ws/vehicle/:vehicleId", websocket.New(ws.HandleTracking))
-
-	// WebSocket — ingesta GPS del conductor (auth por query param)
-	app.Get("/ws/gps", websocket.New(ws.HandleGPSIngest))
-
-	// WebSocket — flota en vivo para admin (auth por query param)
-	app.Get("/ws/live", websocket.New(ws.HandleLive))
+	// WebSocket bajo /api/ws/* para que Traefik los rutee al backend
+	app.Get("/api/ws/vehicle/:vehicleId", websocket.New(ws.HandleTracking))
+	app.Get("/api/ws/gps", websocket.New(ws.HandleGPSIngest))
+	app.Get("/api/ws/live", websocket.New(ws.HandleLive))
 
 	// Graceful shutdown
 	go func() {
