@@ -51,6 +51,7 @@ func main() {
 	supplies := &api.SuppliesHandler{}
 	position := &api.PositionHandler{}
 	order := &api.OrderHandler{}
+	assignment := &api.DriverAssignmentHandler{}
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok"})
@@ -110,6 +111,13 @@ func main() {
 	apiGroup.Patch("/orders/:id", adminOnly, order.Update)
 	apiGroup.Post("/orders/:id/pod", order.CompletePOD)
 	apiGroup.Get("/driver/orders", order.ListByDriver)
+
+	// Conductores + asignación
+	apiGroup.Get("/drivers", adminOnly, assignment.ListDrivers)
+	apiGroup.Get("/assignments", adminOnly, assignment.List)
+	apiGroup.Get("/assignments/active", adminOnly, assignment.ListActive)
+	apiGroup.Post("/assignments", adminOnly, assignment.Assign)
+	apiGroup.Post("/assignments/:id/unassign", adminOnly, assignment.Unassign)
 
 	// Seed Traccar devices from fleetflow vehicles (antes del catch-all)
 	apiGroup.Post("/traccar/seed", adminOnly, traccar.SeedHandler)
